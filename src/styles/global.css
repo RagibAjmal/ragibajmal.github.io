@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #020617; /* slate-950 */
+    color: #f8fafc; /* slate-50 */
+  }
+}
+
+.adr-prose h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+.adr-prose p,
+.adr-prose li {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: #94a3b8;
+}
+.adr-prose ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+}
+.adr-prose strong {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.adr-prose code {
+  border-radius: 0.25rem;
+  background-color: #0f172a;
+  padding: 0.125rem 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: #38bdf8;
+}

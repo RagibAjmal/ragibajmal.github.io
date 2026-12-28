@@ -1,0 +1,61 @@
+---
+const stackGroups = [
+  {
+    label: "Backend & Cloud",
+    items: [".NET / C#", "ASP.NET Core", "Python / FastAPI", "Azure (App Service, Functions, SQL, Key Vault, App Insights)"],
+  },
+  {
+    label: "Frontend",
+    items: ["Angular", "TypeScript", "Tailwind CSS", "Astro"],
+  },
+  {
+    label: "Applied AI & Data",
+    items: ["RAG", "LangGraph", "MCP", "Qdrant", "SQL / SQLite", "Docker"],
+  },
+  {
+    label: "Credentials",
+    items: ["Microsoft Certified: Azure Administrator Associate (AZ-104)"],
+  },
+];
+---
+
+<section id="stack" class="  border-slate-800/80  py-20 md:py-28">
+  <div class="mx-auto max-w-5xl px-6">
+    <div class="mb-10">
+      <p class="font-mono text-xs font-medium tracking-widest text-sky-400 uppercase">
+        Core Stack &amp; Credentials
+      </p>
+      <h2 class="mt-2 text-2xl font-semibold tracking-tight text-slate-50 md:text-3xl">
+        Production Tooling
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      {stackGroups.map((group) => (
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+          <h3 class="font-mono text-xs font-medium tracking-wider text-sky-400 uppercase">
+            {group.label}
+          </h3>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {group.items.map((item) => (
+              <span class="rounded-md border border-slate-800 bg-slate-950 px-2.5 py-1 text-xs text-slate-300">
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<footer class="py-10">
+  <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-6 text-xs text-slate-500 sm:flex-row">
+    <p>© 2026 Ajmal · Built with Astro, Tailwind &amp; Three.js</p>
+    <div class="flex items-center gap-5">
+      <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" class="hover:text-slate-200 transition-colors">Resume</a>
+      <a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer" class="hover:text-slate-200 transition-colors">GitHub</a>
+      <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="hover:text-slate-200 transition-colors">LinkedIn</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,704 @@
+---
+---
+
+<canvas
+  id="global-topology-canvas"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-0 transition-opacity duration-700"
+></canvas>
+
+<script>
+  let disposeMorphField: (() => void) | null = null;
+  let generation = 0;
+  let lastStartedLocation = "";
+
+  const initMorphField = async () => {
+    const currentGeneration = ++generation;
+
+    disposeMorphField?.();
+    disposeMorphField = null;
+
+    const canvas = document.getElementById(
+      "global-topology-canvas"
+    ) as HTMLCanvasElement | null;
+
+    if (!canvas) return;
+
+    canvas.style.opacity = "0";
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let THREE: typeof import("three");
+
+    try {
+      THREE = await import("three");
+    } catch (error) {
+      console.warn("Unable to load Three.js:", error);
+      return;
+    }
+
+    // Prevent an outdated initialization after page navigation.
+    if (currentGeneration !== generation) return;
+
+    const isMobile = window.innerWidth < 768;
+    const isAdrPage = window.location.pathname.startsWith("/adrs");
+
+    const COUNT = isMobile ? 550 : 1400;
+
+    let renderer: import("three").WebGLRenderer;
+
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: !isMobile,
+      });
+
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, isMobile ? 1.2 : 1.5)
+      );
+
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setClearColor(0x000000, 0);
+    } catch (error) {
+      console.warn("WebGL initialization failed:", error);
+      return;
+    }
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      52,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+
+    camera.position.z = isMobile ? 20 : 15.5;
+
+    // --------------------------------------------------
+    // Glow texture
+    // --------------------------------------------------
+
+    const createGlowTexture = () => {
+      const size = 64;
+      const textureCanvas = document.createElement("canvas");
+
+      textureCanvas.width = size;
+      textureCanvas.height = size;
+
+      const ctx = textureCanvas.getContext("2d");
+
+      if (ctx) {
+        const gradient = ctx.createRadialGradient(
+          size / 2,
+          size / 2,
+          0,
+          size / 2,
+          size / 2,
+          size / 2
+        );
+
+        gradient.addColorStop(0, "rgba(255,255,255,1)");
+        gradient.addColorStop(0.35, "rgba(255,255,255,0.65)");
+        gradient.addColorStop(1, "rgba(255,255,255,0)");
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      return new THREE.CanvasTexture(textureCanvas);
+    };
+
+    const glowTexture = createGlowTexture();
+
+    // --------------------------------------------------
+    // 4 particle formations
+    // --------------------------------------------------
+
+    const shapeGlobe = new Float32Array(COUNT * 3);
+    const shapeWave = new Float32Array(COUNT * 3);
+    const shapeOrbit = new Float32Array(COUNT * 3);
+    const shapeBloom = new Float32Array(COUNT * 3);
+
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+    const gridCols = Math.ceil(Math.sqrt(COUNT * 1.4));
+    const gridRows = Math.ceil(COUNT / gridCols);
+
+    // Tilt angles for the three orbital planes.
+    const orbitTilt = 1.05;
+
+    for (let i = 0; i < COUNT; i++) {
+      const idx = i * 3;
+      const norm = i / COUNT;
+
+      // ================================================
+      // 01. NEURAL GLOBE
+      // Original Fibonacci particle globe
+      // ================================================
+
+      const isCore = i % 5 === 0;
+
+      const ySphere = 1 - norm * 2;
+
+      const rSlice = Math.sqrt(
+        Math.max(0, 1 - ySphere * ySphere)
+      );
+
+      const theta = goldenAngle * i;
+
+      const radius = isCore
+        ? 1.6 + (i % 7) * 0.22
+        : 5.2 + ((i % 11) - 5) * 0.06;
+
+      shapeGlobe[idx] = Math.cos(theta) * rSlice * radius;
+      shapeGlobe[idx + 1] = ySphere * radius;
+      shapeGlobe[idx + 2] = Math.sin(theta) * rSlice * radius;
+
+      // ================================================
+      // 02. DATA WAVE
+      // Original architectural wave formation
+      // ================================================
+
+      const col = i % gridCols;
+      const row = Math.floor(i / gridCols);
+
+      const wx =
+        (col / Math.max(1, gridCols - 1) - 0.5) * 18;
+
+      const wz =
+        (row / Math.max(1, gridRows - 1) - 0.5) * 12;
+
+      const wy =
+        Math.sin(wx * 0.45) * 1.1 +
+        Math.cos(wz * 0.5) * 0.9 -
+        1.2;
+
+      shapeWave[idx] = wx;
+      shapeWave[idx + 1] = wy;
+      shapeWave[idx + 2] = wz;
+
+      // ================================================
+      // 03. ORBITAL SYSTEM
+      // Three intersecting elliptical particle rings
+      // plus a central nucleus.
+      // ================================================
+
+      if (i % 9 === 0) {
+        // Central nucleus
+        const coreIndex = Math.floor(i / 9);
+        const coreNorm = coreIndex / Math.ceil(COUNT / 9);
+
+        const coreY = 1 - coreNorm * 2;
+        const coreSlice = Math.sqrt(
+          Math.max(0, 1 - coreY * coreY)
+        );
+
+        const coreAngle = goldenAngle * coreIndex;
+        const coreRadius = 1.15;
+
+        shapeOrbit[idx] =
+          Math.cos(coreAngle) * coreSlice * coreRadius;
+
+        shapeOrbit[idx + 1] = coreY * coreRadius;
+
+        shapeOrbit[idx + 2] =
+          Math.sin(coreAngle) * coreSlice * coreRadius;
+      } else {
+        const orbitIndex = i % 3;
+
+        const orbitProgress = Math.floor(i / 3) / Math.ceil(COUNT / 3);
+
+        const angle = orbitProgress * Math.PI * 2;
+
+        const orbitRadius =
+          3.55 + Math.sin(angle * 3 + orbitIndex * 2) * 0.12;
+
+        const x = Math.cos(angle) * orbitRadius;
+        const y = Math.sin(angle) * orbitRadius;
+
+        if (orbitIndex === 0) {
+          // Horizontal XY orbit
+          shapeOrbit[idx] = x;
+          shapeOrbit[idx + 1] = y;
+          shapeOrbit[idx + 2] = 0;
+        } else if (orbitIndex === 1) {
+          // Tilted XZ/YZ orbit
+          shapeOrbit[idx] = x;
+          shapeOrbit[idx + 1] = y * Math.cos(orbitTilt);
+          shapeOrbit[idx + 2] = y * Math.sin(orbitTilt);
+        } else {
+          // Second intersecting tilted orbit
+          shapeOrbit[idx] = x * Math.cos(orbitTilt);
+          shapeOrbit[idx + 1] = y;
+          shapeOrbit[idx + 2] = x * Math.sin(orbitTilt);
+        }
+      }
+
+      // ================================================
+      // 04. RADIAL BLOOM
+      // A 3D six-lobed particle sculpture.
+      // ================================================
+
+      const bloomY = 1 - norm * 2;
+
+      const bloomSlice = Math.sqrt(
+        Math.max(0, 1 - bloomY * bloomY)
+      );
+
+      const bloomAngle = goldenAngle * i;
+
+      // Six-fold radial structure creates the petal effect.
+      const petalWave =
+        Math.cos(6 * bloomAngle + bloomY * 0.8);
+
+      const bloomRadius =
+        4.0 + petalWave * 1.05 * Math.pow(bloomSlice, 0.7);
+
+      const bloomDepth =
+        Math.sin(3 * bloomAngle + bloomY * 2) * 0.32;
+
+      shapeBloom[idx] =
+        Math.cos(bloomAngle) * bloomSlice * bloomRadius;
+
+      shapeBloom[idx + 1] =
+        bloomY * bloomRadius * 0.85 + bloomDepth;
+
+      shapeBloom[idx + 2] =
+        Math.sin(bloomAngle) * bloomSlice * bloomRadius;
+    }
+
+    const shapes = [
+      shapeGlobe,
+      shapeWave,
+      shapeOrbit,
+      shapeBloom,
+    ];
+
+    // --------------------------------------------------
+    // Colour palette
+    // --------------------------------------------------
+
+    const palette = [
+      new THREE.Color(0x38bdf8), // Neural Globe
+      new THREE.Color(0x34d399), // Data Wave
+      new THREE.Color(0x818cf8), // Orbital System
+      new THREE.Color(0x22d3ee), // Radial Bloom
+    ];
+
+    // --------------------------------------------------
+    // Particle geometry
+    // --------------------------------------------------
+
+    const initialStage = isAdrPage ? 2 : 0;
+
+    const positions = new Float32Array(shapes[initialStage]);
+    const shades = new Float32Array(COUNT * 3);
+
+    for (let i = 0; i < COUNT; i++) {
+      const brightness = 0.55 + (i % 10) * 0.05;
+
+      shades[i * 3] = brightness;
+      shades[i * 3 + 1] = brightness;
+      shades[i * 3 + 2] = brightness;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
+    );
+
+    geometry.setAttribute(
+      "color",
+      new THREE.BufferAttribute(shades, 3)
+    );
+
+    const material = new THREE.PointsMaterial({
+      size: isMobile ? 0.24 : 0.22,
+      map: glowTexture,
+      color: palette[initialStage].clone(),
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const cloud = new THREE.Points(geometry, material);
+
+    // Shift the desktop formation slightly right to leave
+    // more visual space for the hero text.
+    cloud.position.x = isMobile ? 0 : isAdrPage ? 0 : 2.2;
+
+    scene.add(cloud);
+
+    // --------------------------------------------------
+    // Section-aware particle stages
+    // --------------------------------------------------
+
+    let targetStage = initialStage;
+    let currentStage = initialStage;
+
+    const stageSections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-particle-stage]")
+    )
+      .map((element) => ({
+        element,
+        stage: Number(element.dataset.particleStage),
+      }))
+      .filter(
+        (item) =>
+          Number.isInteger(item.stage) &&
+          item.stage >= 0 &&
+          item.stage <= 3
+      );
+
+    const hasSectionStages = stageSections.length > 0;
+
+    // Set the initial stage according to the visible section.
+    if (hasSectionStages) {
+      const screenCenter = window.innerHeight / 2;
+
+      const centeredSection = stageSections.find(({ element }) => {
+        const rect = element.getBoundingClientRect();
+
+        return rect.top <= screenCenter && rect.bottom >= screenCenter;
+      });
+
+      if (centeredSection) {
+        targetStage = centeredSection.stage;
+        currentStage = centeredSection.stage;
+        positions.set(shapes[targetStage]);
+        material.color.copy(palette[targetStage]);
+      }
+    }
+
+    let sectionObserver: IntersectionObserver | null = null;
+
+    if ("IntersectionObserver" in window && hasSectionStages) {
+      sectionObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+
+            const stage = Number(
+              (entry.target as HTMLElement).dataset.particleStage
+            );
+
+            if (Number.isInteger(stage) && stage >= 0 && stage <= 3) {
+              targetStage = stage;
+            }
+          }
+        },
+        {
+          rootMargin: "-42% 0px -42% 0px",
+          threshold: 0,
+        }
+      );
+
+      stageSections.forEach(({ element }) => {
+        sectionObserver?.observe(element);
+      });
+    }
+
+    // Fallback to scroll progress if section attributes
+    // haven't been added to the page yet.
+    const updateScroll = () => {
+      if (!hasSectionStages) {
+        if (isAdrPage) {
+          targetStage = 2;
+        } else {
+          const maxScroll = Math.max(
+            1,
+            document.documentElement.scrollHeight - window.innerHeight
+          );
+
+          const progress = Math.min(
+            1,
+            Math.max(0, window.scrollY / maxScroll)
+          );
+
+          targetStage = progress * 3;
+        }
+      }
+
+      const heroFade = Math.min(
+        1,
+        Math.max(0, window.scrollY / (window.innerHeight * 0.7))
+      );
+
+      canvas.style.opacity =
+        isAdrPage && !hasSectionStages
+          ? "0.28"
+          : String(0.82 - heroFade * 0.38);
+    };
+
+    // --------------------------------------------------
+    // Pointer parallax
+    // --------------------------------------------------
+
+    let pointerX = 0;
+    let pointerY = 0;
+
+    const onPointerMove = (event: PointerEvent) => {
+      pointerX =
+        (event.clientX / window.innerWidth - 0.5) * 0.3;
+
+      pointerY =
+        (event.clientY / window.innerHeight - 0.5) * 0.22;
+    };
+
+    if (!isMobile) {
+      window.addEventListener("pointermove", onPointerMove, {
+        passive: true,
+      });
+    }
+
+    // --------------------------------------------------
+    // Animation lifecycle
+    // --------------------------------------------------
+
+    let disposed = false;
+    let isTabVisible = !document.hidden;
+
+    let rafId: number | null = null;
+    let lastFrame = 0;
+    let time = 0;
+
+    const tempColor = new THREE.Color();
+
+    const animate = (now: number) => {
+      rafId = null;
+
+      if (disposed || !isTabVisible) return;
+
+      const delta =
+        lastFrame === 0
+          ? 1 / 60
+          : Math.min((now - lastFrame) / 1000, 0.05);
+
+      lastFrame = now;
+      time += delta;
+
+      // Frame-rate-independent morphing.
+      const stageDamping = 1 - Math.exp(-5.5 * delta);
+
+      currentStage +=
+        (targetStage - currentStage) * stageDamping;
+
+      const stage = Math.max(0, Math.min(3, currentStage));
+
+      const stageA = Math.floor(stage);
+      const stageB = Math.min(3, stageA + 1);
+
+      const t = stage - stageA;
+      const ease = t * t * (3 - 2 * t);
+
+      const fromArr = shapes[stageA];
+      const toArr = shapes[stageB];
+
+      // Add subtle movement to the Data Wave.
+      const waveInfluence = Math.max(
+        0,
+        1 - Math.abs(currentStage - 1)
+      );
+
+      const positionDamping = 1 - Math.exp(-8 * delta);
+
+      for (let i = 0; i < COUNT; i++) {
+        const idx = i * 3;
+
+        const tx =
+          fromArr[idx] +
+          (toArr[idx] - fromArr[idx]) * ease;
+
+        let ty =
+          fromArr[idx + 1] +
+          (toArr[idx + 1] - fromArr[idx + 1]) * ease;
+
+        const tz =
+          fromArr[idx + 2] +
+          (toArr[idx + 2] - fromArr[idx + 2]) * ease;
+
+        if (waveInfluence > 0.01) {
+          ty +=
+            Math.sin(tx * 0.5 + time * 1.8) *
+            0.35 *
+            waveInfluence;
+        }
+
+        positions[idx] +=
+          (tx - positions[idx]) * positionDamping;
+
+        positions[idx + 1] +=
+          (ty - positions[idx + 1]) * positionDamping;
+
+        positions[idx + 2] +=
+          (tz - positions[idx + 2]) * positionDamping;
+      }
+
+      geometry.attributes.position.needsUpdate = true;
+
+      // Smooth colour interpolation.
+      tempColor.lerpColors(
+        palette[stageA],
+        palette[stageB],
+        ease
+      );
+
+      material.color.copy(tempColor);
+
+      // Subtle floating rotation.
+      cloud.rotation.y = time * 0.13 + pointerX;
+
+      cloud.rotation.x =
+        0.2 + Math.sin(time * 0.35) * 0.055 + pointerY;
+
+      renderer.render(scene, camera);
+
+      rafId = requestAnimationFrame(animate);
+    };
+
+    const startAnimation = () => {
+      if (disposed || !isTabVisible || rafId !== null) return;
+
+      lastFrame = 0;
+      rafId = requestAnimationFrame(animate);
+    };
+
+    const stopAnimation = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+
+      if (isTabVisible) {
+        startAnimation();
+      } else {
+        stopAnimation();
+      }
+    };
+
+    // --------------------------------------------------
+    // Responsive resizing
+    // --------------------------------------------------
+
+    const onResize = () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(
+        Math.min(
+          window.devicePixelRatio || 1,
+          window.innerWidth < 768 ? 1.2 : 1.5
+        )
+      );
+
+      renderer.setSize(
+        window.innerWidth,
+        window.innerHeight,
+        false
+      );
+
+      updateScroll();
+    };
+
+    // --------------------------------------------------
+    // Register events
+    // --------------------------------------------------
+
+    window.addEventListener("scroll", updateScroll, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", onResize, {
+      passive: true,
+    });
+
+    document.addEventListener(
+      "visibilitychange",
+      onVisibilityChange
+    );
+
+    updateScroll();
+    startAnimation();
+
+    // --------------------------------------------------
+    // Cleanup
+    // --------------------------------------------------
+
+    const cleanup = () => {
+      if (disposed) return;
+
+      disposed = true;
+
+      stopAnimation();
+      sectionObserver?.disconnect();
+
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointermove", onPointerMove);
+
+      document.removeEventListener(
+        "visibilitychange",
+        onVisibilityChange
+      );
+
+      scene.remove(cloud);
+
+      geometry.dispose();
+      material.dispose();
+      glowTexture.dispose();
+      renderer.dispose();
+
+      canvas.style.opacity = "0";
+    };
+
+    disposeMorphField = cleanup;
+  };
+
+  // --------------------------------------------------
+  // Astro navigation support
+  // --------------------------------------------------
+
+  const startMorphField = () => {
+    const locationKey =
+      window.location.pathname + window.location.search;
+
+    if (locationKey === lastStartedLocation && disposeMorphField) {
+      return;
+    }
+
+    lastStartedLocation = locationKey;
+    void initMorphField();
+  };
+
+  document.addEventListener("astro:before-swap", () => {
+    generation++;
+    lastStartedLocation = "";
+
+    disposeMorphField?.();
+    disposeMorphField = null;
+  });
+
+  document.addEventListener("astro:page-load", startMorphField);
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      startMorphField,
+      { once: true }
+    );
+  } else {
+    startMorphField();
+  }
+</script>

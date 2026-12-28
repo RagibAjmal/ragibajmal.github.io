@@ -1,0 +1,57 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Ajmal — Forward Deployed & Applied AI Engineer",
+  description = "Full Stack & Azure Engineer (.NET, Angular, AZ-104) building production AI systems and enterprise integrations.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-slate-950 font-sans text-slate-50 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+    <!-- Sticky Minimal Navbar -->
+    <header class="sticky top-0 z-40   border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+      <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <a href="/" class="font-mono text-sm font-medium tracking-tight text-slate-50 hover:text-sky-400 transition-colors">
+          Ajmal
+        </a>
+
+        <div class="flex items-center gap-6 text-sm text-slate-400">
+          <a href="/#case-studies" class="hidden sm:inline hover:text-slate-100 transition-colors">Case Studies</a>
+          <a href="/#adrs" class="hidden sm:inline hover:text-slate-100 transition-colors">ADRs</a>
+          <a href="/#stack" class="hidden sm:inline hover:text-slate-100 transition-colors">Stack</a>
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg bg-sky-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-300 transition-colors"
+          >
+            Resume (PDF)
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
