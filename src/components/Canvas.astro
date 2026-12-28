@@ -30,10 +30,10 @@
       return;
     }
 
-    let THREE: typeof import("three");
+    let THREE: typeof import("../scripts/three-runtime");
 
     try {
-      THREE = await import("three");
+      THREE = await import("../scripts/three-runtime");
     } catch (error) {
       console.warn("Unable to load Three.js:", error);
       return;
@@ -436,8 +436,6 @@
     let lastFrame = 0;
     let time = 0;
 
-    const tempColor = new THREE.Color();
-
     const animate = (now: number) => {
       rafId = null;
 
@@ -509,10 +507,6 @@
       }
 
       geometry.attributes.position.needsUpdate = true;
-
-      // Smooth colour interpolation.
-
-      material.color.copy(tempColor);
 
       // Subtle floating rotation.
       cloud.rotation.y = time * 0.13 + pointerX;
