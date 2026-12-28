@@ -6,83 +6,141 @@ const LINKEDIN_URL = "https://linkedin.com/in/your-profile";
 const EMAIL = "your.email@example.com";
 ---
 
-<section class="relative isolate overflow-hidden   border-slate-800/80">
-  <!-- Static CSS fallback background (3D Node Topology mounts inside here in Checkpoint 4) -->
-  <div id="hero-bg-slot" class="pointer-events-none absolute inset-0 -z-10">
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#0f172a_0%,#020617_60%)]"></div>
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b22_1px,transparent_1px),linear-gradient(to_bottom,#1e293b22_1px,transparent_1px)] bg-[size:32px_32px]"></div>
+<section
+  id="hero"
+  data-particle-stage="0"
+  class="relative isolate overflow-hidden border-slate-800/80"
+>
+  <!-- Global particle background -->
+  <div
+    id="hero-bg-slot"
+    class="pointer-events-none absolute inset-0 -z-10"
+  >
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#0f172a_0%,#020617_65%)]"></div>
+
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b16_1px,transparent_1px),linear-gradient(to_bottom,#1e293b16_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+
     <HeroCanvas />
   </div>
 
-  <div class="mx-auto max-w-5xl px-6 py-24 md:py-32">
-    <p class="font-mono text-xs font-medium tracking-widest text-sky-400 uppercase">
-      Forward Deployed &amp; Applied AI Engineer
-    </p>
+  <div
+    class="relative mx-auto grid min-h-[88svh] w-full max-w-6xl items-center gap-10 px-6 py-24 md:py-28 lg:grid-cols-[1.15fr_0.85fr]"
+  >
+    <!-- Hero content -->
+    <div class="relative z-10 max-w-3xl">
 
-    <h1 class="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-slate-50 md:text-5xl md:leading-[1.12]">
-      Bridging modern AI agents with production .NET &amp; Azure infrastructure.
-    </h1>
+      <!-- Eyebrow -->
+      <p class="flex items-center gap-3 font-mono text-xs font-medium tracking-widest text-sky-400 uppercase">
+        <span class="h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_12px_#38bdf8]"></span>
 
-    <p class="mt-6 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
-      Full Stack Engineer with 5 years of experience in .NET, Angular, and Microsoft Azure (AZ-104).
-      I build observable, policy-enforced AI systems designed to survive messy enterprise environments.
-    </p>
+        Forward Deployed &amp; Applied AI Engineer
+      </p>
 
-    <!-- 1-Click Action Bar -->
-    <div class="mt-9 flex flex-wrap items-center gap-3">
-      <a
-        href="/resume.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center rounded-lg bg-sky-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-sky-300 transition-colors"
+      <!-- Main heading -->
+      <h1
+        class="mt-7 text-4xl font-semibold leading-[1.13] tracking-tight text-[#F4EDE0] sm:text-5xl md:text-6xl xl:text-7xl"
       >
-        Download Resume
-      </a>
+        Bridging modern
 
-      <a
-        href={GITHUB_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500 hover:text-white transition-colors"
-      >
-        GitHub
-      </a>
+        <span class="bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
+        &nbsp;  AI agents &nbsp;
+        </span>
 
-      <a
-        href={LINKEDIN_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-slate-500 hover:text-white transition-colors"
-      >
-        LinkedIn
-      </a>
+        with production .NET &amp; Azure infrastructure.
+      </h1>
 
-      <button
-        id="copy-email-btn"
-        type="button"
-        data-email={EMAIL}
-        class="inline-flex cursor-pointer items-center rounded-lg border border-slate-800 bg-slate-900/50 px-4 py-2.5 font-mono text-xs text-slate-300 hover:border-slate-600 hover:text-sky-300 transition-colors"
-      >
-        Copy Email
-      </button>
+      <!-- Description -->
+      <p class="mt-7 max-w-2xl text-base leading-8 text-slate-400 md:text-lg">
+        Full Stack Engineer with 5 years of experience in .NET,
+        Angular, and Microsoft Azure (AZ-104). I build observable,
+        policy-enforced AI systems designed to handle the complexity
+        of enterprise environments.
+      </p>
+
+      <!-- Technology tags -->
+      <div class="mt-6 flex flex-wrap gap-2">
+        {[".NET", "Angular", "Microsoft Azure", "Applied AI"].map((tech) => (
+          <span
+            class="rounded-md border border-slate-700/70 bg-slate-900/60 px-3 py-1.5 font-mono text-xs text-slate-300"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+
+        <a
+          href="/resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-lg bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition-all hover:-translate-y-0.5 hover:bg-sky-300"
+        >
+          Download Resume
+          <span aria-hidden="true">↓</span>
+        </a>
+
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-lg border border-slate-700 bg-slate-900/70 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-sky-400/60 hover:text-sky-300"
+        >
+          GitHub ↗
+        </a>
+
+        <a
+          href={LINKEDIN_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-lg border border-slate-700 bg-slate-900/70 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-sky-400/60 hover:text-sky-300"
+        >
+          LinkedIn ↗
+        </a>
+
+        <button
+          id="copy-email-btn"
+          type="button"
+          data-email={EMAIL}
+          class="cursor-pointer rounded-lg px-3 py-3 font-mono text-xs text-slate-400 transition hover:text-sky-300"
+        >
+          Copy Email
+        </button>
+
+      </div>
     </div>
+
+    <!-- Right side intentionally left open for the 3D formation -->
+    <div
+      class="hidden min-h-[24rem] lg:block"
+      aria-hidden="true"
+    ></div>
+
   </div>
 </section>
 
 <script>
   const btn = document.getElementById("copy-email-btn");
+
   btn?.addEventListener("click", async () => {
     const email = btn.getAttribute("data-email");
+
     if (!email) return;
+
     try {
       await navigator.clipboard.writeText(email);
+
       const original = btn.textContent;
+
       btn.textContent = "Copied!";
-      btn.classList.add("border-emerald-500/60", "text-emerald-400");
+      btn.classList.add("text-emerald-400");
+
       setTimeout(() => {
         btn.textContent = original;
-        btn.classList.remove("border-emerald-500/60", "text-emerald-400");
+        btn.classList.remove("text-emerald-400");
       }, 2000);
+
     } catch {
       window.location.href = `mailto:${email}`;
     }

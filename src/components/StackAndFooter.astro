@@ -1,61 +1,223 @@
+
 ---
 const stackGroups = [
   {
     label: "Backend & Cloud",
-    items: [".NET / C#", "ASP.NET Core", "Python / FastAPI", "Azure (App Service, Functions, SQL, Key Vault, App Insights)"],
+    items: [
+      ".NET / C#",
+      "ASP.NET Core",
+      "Python / FastAPI",
+      "Azure (App Service, Functions, SQL, Key Vault, App Insights)",
+    ],
   },
   {
     label: "Frontend",
-    items: ["Angular", "TypeScript", "Tailwind CSS", "Astro"],
+    items: [
+      "Angular",
+      "TypeScript",
+      "Tailwind CSS",
+      "Astro",
+    ],
   },
   {
     label: "Applied AI & Data",
-    items: ["RAG", "LangGraph", "MCP", "Qdrant", "SQL / SQLite", "Docker"],
+    items: [
+      "RAG",
+      "LangGraph",
+      "MCP",
+      "Qdrant",
+      "SQL / SQLite",
+      "Docker",
+    ],
   },
   {
     label: "Credentials",
-    items: ["Microsoft Certified: Azure Administrator Associate (AZ-104)"],
+    items: [
+      "Microsoft Certified: Azure Administrator Associate (AZ-104)",
+    ],
   },
 ];
+
+const currentYear = new Date().getFullYear();
 ---
 
-<section id="stack" class="  border-slate-800/80  py-20 md:py-28">
-  <div class="mx-auto max-w-5xl px-6">
-    <div class="mb-10">
-      <p class="font-mono text-xs font-medium tracking-widest text-sky-400 uppercase">
-        Core Stack &amp; Credentials
-      </p>
-      <h2 class="mt-2 text-2xl font-semibold tracking-tight text-slate-50 md:text-3xl">
-        Production Tooling
-      </h2>
+<section
+  id="stack"
+  data-particle-stage="3"
+  aria-labelledby="stack-heading"
+  class="relative border-[#F4EDE0]/10 py-20 md:py-28"
+>
+  <!-- Ambient starlight -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 overflow-hidden"
+  >
+    <div
+      class="absolute -bottom-40 left-0 h-80 w-[600px] rounded-full bg-[#F4EDE0]/[0.025] blur-[100px]"
+    ></div>
+  </div>
+
+  <div class="relative mx-auto w-full max-w-6xl px-6">
+
+    <!-- Section heading -->
+    <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+
+      <div>
+        <p
+          class="font-mono text-xs font-medium tracking-[0.2em] text-[#F4EDE0]/65 uppercase"
+        >
+          Core Stack & Credentials
+        </p>
+
+        <h2
+          id="stack-heading"
+          class="mt-3 text-3xl font-semibold tracking-tight text-[#F4EDE0] md:text-4xl"
+        >
+          Production Tooling
+        </h2>
+
+        <p class="mt-4 max-w-2xl text-sm leading-7 text-slate-400 md:text-base">
+          Technologies, frameworks and tools I use to design,
+          build and operate production-ready software systems.
+        </p>
+      </div>
+
+      <!-- Technology count -->
+      <div class="flex shrink-0 items-center">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-[#F4EDE0]/15 bg-[#F4EDE0]/[0.04] px-3 py-2 font-mono text-xs text-[#F4EDE0]/75"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-[#F4EDE0]/80"></span>
+          {String(stackGroups.reduce((total, group) => total + group.items.length, 0)).padStart(2, "0")} TECHNOLOGIES
+        </span>
+      </div>
+
     </div>
 
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-      {stackGroups.map((group) => (
-        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
-          <h3 class="font-mono text-xs font-medium tracking-wider text-sky-400 uppercase">
-            {group.label}
-          </h3>
-          <div class="mt-3 flex flex-wrap gap-2">
-            {group.items.map((item) => (
-              <span class="rounded-md border border-slate-800 bg-slate-950 px-2.5 py-1 text-xs text-slate-300">
-                {item}
+    <!-- Technology groups -->
+    <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+      {stackGroups.map((group, index) => (
+        <article
+          class:list={[
+            "group relative overflow-hidden rounded-2xl border border-[#F4EDE0]/10 bg-slate-900/45 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F4EDE0]/25 hover:bg-slate-900/75",
+          ]}
+        >
+
+          <!-- Subtle card glow -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#F4EDE0]/[0.02] blur-3xl transition-colors duration-300 group-hover:bg-[#F4EDE0]/[0.06]"
+          ></div>
+
+          <div class="relative">
+
+            <!-- Group header -->
+            <div class="flex items-center justify-between gap-3">
+
+              <div class="flex items-center gap-3">
+                <span
+                  class="grid h-9 w-9 place-items-center rounded-lg border border-[#F4EDE0]/15 bg-[#F4EDE0]/[0.05] font-mono text-xs text-[#F4EDE0]/80"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <h3 class="font-semibold tracking-tight text-[#F4EDE0]">
+                  {group.label}
+                </h3>
+              </div>
+
+              <span class="font-mono text-[10px] tracking-widest text-slate-500">
+                {String(group.items.length).padStart(2, "0")} ITEMS
               </span>
-            ))}
+
+            </div>
+
+            <!-- Technology tags -->
+            <div class="mt-6 flex flex-wrap gap-2">
+
+              {group.items.map((item) => (
+                <span
+                  class:list={[
+                    "rounded-lg border px-3 py-2 text-xs transition-colors duration-200",
+                    "border-[#F4EDE0]/20 bg-[#F4EDE0]/[0.06] font-medium leading-relaxed text-[#F4EDE0]"
+                  ]}
+                >
+                  {item}
+                </span>
+              ))}
+
+            </div>
+
           </div>
-        </div>
+
+        </article>
       ))}
+
     </div>
+
   </div>
 </section>
 
-<footer class="py-10">
-  <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-6 text-xs text-slate-500 sm:flex-row">
-    <p>© 2026 Ajmal · Built with Astro, Tailwind &amp; Three.js</p>
-    <div class="flex items-center gap-5">
-      <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" class="hover:text-slate-200 transition-colors">Resume</a>
-      <a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer" class="hover:text-slate-200 transition-colors">GitHub</a>
-      <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="hover:text-slate-200 transition-colors">LinkedIn</a>
+
+<!-- ============================================= -->
+<!-- FOOTER                                        -->
+<!-- ============================================= -->
+
+<footer class="relative border-t border-[#F4EDE0]/10 py-10">
+
+  <div
+    class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-6 sm:flex-row"
+  >
+
+    <!-- Copyright -->
+    <div class="text-center sm:text-left">
+
+      <p class="text-sm font-medium text-[#F4EDE0]/80">
+        Ajmal
+      </p>
+
+      <p class="mt-1 text-xs text-slate-500">
+        © {currentYear} · Built with Astro, Tailwind & Three.js
+      </p>
+
     </div>
+
+    <!-- Footer links -->
+    <nav
+      aria-label="Footer navigation"
+      class="flex flex-wrap items-center justify-center gap-6"
+    >
+
+      <a
+        href="/resume.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs text-slate-400 transition-colors hover:text-[#F4EDE0]"
+      >
+        Resume ↗
+      </a>
+
+      <a
+        href="https://github.com/your-username"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs text-slate-400 transition-colors hover:text-[#F4EDE0]"
+      >
+        GitHub ↗
+      </a>
+
+      <a
+        href="https://linkedin.com/in/your-profile"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs text-slate-400 transition-colors hover:text-[#F4EDE0]"
+      >
+        LinkedIn ↗
+      </a>
+
+    </nav>
+
   </div>
+
 </footer>

@@ -120,7 +120,7 @@
 
     const shapeGlobe = new Float32Array(COUNT * 3);
     const shapeWave = new Float32Array(COUNT * 3);
-    const shapeOrbit = new Float32Array(COUNT * 3);
+    const shapeMobius = new Float32Array(COUNT * 3);
     const shapeBloom = new Float32Array(COUNT * 3);
 
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -182,62 +182,32 @@
       shapeWave[idx + 2] = wz;
 
       // ================================================
-      // 03. ORBITAL SYSTEM
-      // Three intersecting elliptical particle rings
-      // plus a central nucleus.
+      // 03. MÖBIUS STRIP
+      // A continuous non-orientable 3D particle surface.
       // ================================================
 
-      if (i % 9 === 0) {
-        // Central nucleus
-        const coreIndex = Math.floor(i / 9);
-        const coreNorm = coreIndex / Math.ceil(COUNT / 9);
+      const mobiusU =
+        ((i * 0.61803398875) % 1) * Math.PI * 2;
 
-        const coreY = 1 - coreNorm * 2;
-        const coreSlice = Math.sqrt(
-          Math.max(0, 1 - coreY * coreY)
-        );
+      const mobiusV =
+        (((i * 0.75487766625) % 1) * 2 - 1) * 1.05;
 
-        const coreAngle = goldenAngle * coreIndex;
-        const coreRadius = 1.15;
+      const mobiusRadius = 3.5;
 
-        shapeOrbit[idx] =
-          Math.cos(coreAngle) * coreSlice * coreRadius;
+      // Half-twist across the width of the strip.
+      const twistedWidth = mobiusV * Math.cos(mobiusU / 2);
 
-        shapeOrbit[idx + 1] = coreY * coreRadius;
+      const ringRadius = mobiusRadius + twistedWidth;
 
-        shapeOrbit[idx + 2] =
-          Math.sin(coreAngle) * coreSlice * coreRadius;
-      } else {
-        const orbitIndex = i % 3;
+      shapeMobius[idx] =
+        ringRadius * Math.cos(mobiusU);
 
-        const orbitProgress = Math.floor(i / 3) / Math.ceil(COUNT / 3);
+      shapeMobius[idx + 1] =
+        ringRadius * Math.sin(mobiusU);
 
-        const angle = orbitProgress * Math.PI * 2;
-
-        const orbitRadius =
-          3.55 + Math.sin(angle * 3 + orbitIndex * 2) * 0.12;
-
-        const x = Math.cos(angle) * orbitRadius;
-        const y = Math.sin(angle) * orbitRadius;
-
-        if (orbitIndex === 0) {
-          // Horizontal XY orbit
-          shapeOrbit[idx] = x;
-          shapeOrbit[idx + 1] = y;
-          shapeOrbit[idx + 2] = 0;
-        } else if (orbitIndex === 1) {
-          // Tilted XZ/YZ orbit
-          shapeOrbit[idx] = x;
-          shapeOrbit[idx + 1] = y * Math.cos(orbitTilt);
-          shapeOrbit[idx + 2] = y * Math.sin(orbitTilt);
-        } else {
-          // Second intersecting tilted orbit
-          shapeOrbit[idx] = x * Math.cos(orbitTilt);
-          shapeOrbit[idx + 1] = y;
-          shapeOrbit[idx + 2] = x * Math.sin(orbitTilt);
-        }
-      }
-
+      shapeMobius[idx + 2] =
+        mobiusV * Math.sin(mobiusU / 2);
+        
       // ================================================
       // 04. RADIAL BLOOM
       // A 3D six-lobed particle sculpture.
@@ -274,7 +244,7 @@
     const shapes = [
       shapeGlobe,
       shapeWave,
-      shapeOrbit,
+      shapeMobius,
       shapeBloom,
     ];
 
@@ -285,7 +255,7 @@
     const palette = [
       new THREE.Color(0x38bdf8), // Neural Globe
       new THREE.Color(0x34d399), // Data Wave
-      new THREE.Color(0x818cf8), // Orbital System
+      new THREE.Color(0x818cf8), // Möbius Strip
       new THREE.Color(0x22d3ee), // Radial Bloom
     ];
 
