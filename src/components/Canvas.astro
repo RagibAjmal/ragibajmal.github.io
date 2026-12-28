@@ -77,7 +77,7 @@
       100
     );
 
-    camera.position.z = isMobile ? 20 : 15.5;
+    camera.position.z = isMobile ? 0 : 11.5;
 
     // --------------------------------------------------
     // Glow texture
@@ -191,9 +191,11 @@
         ((i * 0.61803398875) % 1) * Math.PI * 2;
 
       const mobiusV =
-        (((i * 0.75487766625) % 1) * 2 - 1) * 1.05;
+        (((i * 0.75487766625) % 1) * 2 - 1) * 1.95;
 
-      const mobiusRadius = 3.5;
+      const mobiusRadius = 3.8;
+      const mobiusHorizontalScale = 1.25;
+      const mobiusVerticalScale = 0.9;
 
       // Half-twist across the width of the strip.
       const twistedWidth = mobiusV * Math.cos(mobiusU / 2);
@@ -201,10 +203,10 @@
       const ringRadius = mobiusRadius + twistedWidth;
 
       shapeMobius[idx] =
-        ringRadius * Math.cos(mobiusU);
+        ringRadius * Math.cos(mobiusU) * mobiusHorizontalScale;
 
       shapeMobius[idx + 1] =
-        ringRadius * Math.sin(mobiusU);
+        ringRadius * Math.sin(mobiusU) * mobiusVerticalScale;
 
       shapeMobius[idx + 2] =
         mobiusV * Math.sin(mobiusU / 2);
@@ -393,15 +395,10 @@
         }
       }
 
-      const heroFade = Math.min(
-        1,
-        Math.max(0, window.scrollY / (window.innerHeight * 0.7))
-      );
-
       canvas.style.opacity =
         isAdrPage && !hasSectionStages
           ? "0.28"
-          : String(0.82 - heroFade * 0.38);
+          : "0.6";
     };
 
     // --------------------------------------------------
@@ -471,6 +468,10 @@
         0,
         1 - Math.abs(currentStage - 1)
       );
+      const mobiusInfluence = Math.max(
+        0,
+        1 - Math.abs(currentStage - 2)
+      );
 
       const positionDamping = 1 - Math.exp(-8 * delta);
 
@@ -494,6 +495,14 @@
             Math.sin(tx * 0.5 + time * 1.8) *
             0.35 *
             waveInfluence;
+        }
+
+        if (mobiusInfluence > 0.01) {
+          const mobiusAngle = Math.atan2(ty, tx);
+          ty +=
+            Math.sin(mobiusAngle * 2 + time * 1.4) *
+            0.16 *
+            mobiusInfluence;
         }
 
         positions[idx] +=
