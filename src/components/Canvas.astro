@@ -43,6 +43,7 @@
     if (currentGeneration !== generation) return;
 
     const isMobile = window.innerWidth < 768;
+    const isHeroPage = window.location.pathname === "/";
     const isAdrPage = window.location.pathname.startsWith("/adrs");
 
     const COUNT = isMobile ? 550 : 1400;
@@ -251,13 +252,9 @@
     // --------------------------------------------------
     // Colour palette
     // --------------------------------------------------
+    
+    const PARTICLE_COLOR = "#F4EDE0";
 
-    const palette = [
-      new THREE.Color(0x38bdf8), // Neural Globe
-      new THREE.Color(0x34d399), // Data Wave
-      new THREE.Color(0x818cf8), // Möbius Strip
-      new THREE.Color(0x22d3ee), // Radial Bloom
-    ];
 
     // --------------------------------------------------
     // Particle geometry
@@ -289,12 +286,12 @@
     );
 
     const material = new THREE.PointsMaterial({
-      size: isMobile ? 0.24 : 0.22,
+      size: isMobile ? 0.15 : 0.14,
       map: glowTexture,
-      color: palette[initialStage].clone(),
+      color: PARTICLE_COLOR,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.80,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -303,7 +300,7 @@
 
     // Shift the desktop formation slightly right to leave
     // more visual space for the hero text.
-    cloud.position.x = isMobile ? 0 : isAdrPage ? 0 : 2.2;
+    cloud.position.x = isMobile ? 0 : isHeroPage ? 4.5 : 0;
 
     scene.add(cloud);
 
@@ -344,7 +341,6 @@
         targetStage = centeredSection.stage;
         currentStage = centeredSection.stage;
         positions.set(shapes[targetStage]);
-        material.color.copy(palette[targetStage]);
       }
     }
 
@@ -515,11 +511,6 @@
       geometry.attributes.position.needsUpdate = true;
 
       // Smooth colour interpolation.
-      tempColor.lerpColors(
-        palette[stageA],
-        palette[stageB],
-        ease
-      );
 
       material.color.copy(tempColor);
 
